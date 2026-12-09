@@ -1,0 +1,50 @@
+--- a/unix/tkUnixEvent.c
++++ b/unix/tkUnixEvent.c
+@@ -38,7 +38,9 @@
+ static void		DisplaySetupProc(ClientData clientData, int flags);
+ static void		TransferXEventsToTcl(Display *display);
+ #ifdef TK_USE_INPUT_METHODS
++#ifndef SST_SOLARIS7_NO_XIM_CALLBACKS
+ static void		InstantiateIMCallback(Display *, XPointer client_data, XPointer call_data);
++#endif
+ static void		DestroyIMCallback(XIM im, XPointer client_data, XPointer call_data);
+ static void		OpenIM(TkDisplay *dispPtr);
+ #endif
+@@ -182,8 +184,10 @@
+ #ifdef TK_USE_INPUT_METHODS
+     XSetLocaleModifiers("");
+     OpenIM(dispPtr);
++#ifndef SST_SOLARIS7_NO_XIM_CALLBACKS
+     XRegisterIMInstantiateCallback(dispPtr->display, NULL, NULL, NULL,
+ 	    InstantiateIMCallback, (XPointer) dispPtr);
++#endif
+ #endif
+     Tcl_CreateFileHandler(ConnectionNumber(display), TCL_READABLE,
+ 	    DisplayFileProc, dispPtr);
+@@ -690,6 +694,7 @@
+ }
+ #ifdef TK_USE_INPUT_METHODS
+ 
++#ifndef SST_SOLARIS7_NO_XIM_CALLBACKS
+ static void
+ InstantiateIMCallback(
+     Display      *display,
+@@ -703,6 +708,7 @@
+     XUnregisterIMInstantiateCallback(dispPtr->display, NULL, NULL, NULL,
+ 	    InstantiateIMCallback, (XPointer) dispPtr);
+ }
++#endif
+ 
+ static void
+ DestroyIMCallback(
+@@ -715,8 +721,10 @@
+     dispPtr = (TkDisplay *) client_data;
+     dispPtr->inputMethod = NULL;
+     ++dispPtr->ximGeneration;
++#ifndef SST_SOLARIS7_NO_XIM_CALLBACKS
+     XRegisterIMInstantiateCallback(dispPtr->display, NULL, NULL, NULL,
+ 	    InstantiateIMCallback, (XPointer) dispPtr);
++#endif
+ }
+ 
+ /*

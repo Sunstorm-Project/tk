@@ -14,6 +14,9 @@ build_tk() {
     verify_sha256 "${SOURCES}/tk${VERSION}-src.tar.gz" "${SHA256}"
     cd "$WORK" && tar xf "${SOURCES}/tk${VERSION}-src.tar.gz"
 
+    # OpenWindows can dispatch XIM instantiation callbacks through a null
+    # function pointer. Keep the initial XOpenIM path and skip registration.
+    patch -d "${WORK}/tk${VERSION}" -p1 < "${PACKAGES_DIR}/tk/openwindows-xim.patch" || return 1
     cd "${WORK}/tk${VERSION}/unix"
 
     log "  Configuring tk..."
@@ -31,7 +34,7 @@ build_tk() {
         --x-libraries="${X11_LIB}" \
         CC="${CC}" \
         CXX="${CXX}" \
-        CPPFLAGS="${COMMON_CPPFLAGS}" \
+        CPPFLAGS="${COMMON_CPPFLAGS} -DSST_SOLARIS7_NO_XIM_CALLBACKS" \
         CFLAGS="${COMMON_CFLAGS}" \
         LDFLAGS="${COMMON_LDFLAGS} ${COMMON_X11_LDFLAGS}" \
         LIBS="${COMMON_LIBS}" \
